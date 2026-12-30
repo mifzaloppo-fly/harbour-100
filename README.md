@@ -1,0 +1,37 @@
+# Harbour 100
+
+A realistic car simulator that runs in the browser: **100 cars** on the **real streets of Monaco**, with races, traffic, weather and online multiplayer.
+
+**Play:** https://mifzaloppo-fly.github.io/harbour-100/
+
+![Harbour 100](docs/preview.jpg)
+
+## What is in it
+- 59 km of real streets with their real names, tunnels, bridges and hills
+- 100 invented cars in 10 classes, each with its own shape, engine, grip and gears
+- Free drive with traffic, three races against seven rivals, and rooms for up to 12 players
+- Sunrise, midday, sunset and night; clear, rain, after rain and sea mist
+- Wet-road reflections, bloom, haze, Gerstner-wave sea, tyre smoke, motion blur and slow motion
+- Keyboard, PS4/PS5 controller and touch
+
+## Controls
+| | Keyboard | PS4/PS5 |
+|---|---|---|
+| Accelerate / brake | W / S | R2 / L2 |
+| Steer | A D | Left stick |
+| Handbrake | Space | Cross or R1 |
+| Slow motion | F | L1 |
+| Camera / reset | C / R | Triangle / Circle |
+| Horn / lights | H / L | Square / D-pad up |
+
+## Build
+```
+npm install
+npm run build   # writes docs/index.html, one self-contained file
+```
+`tools/prep.py` rebuilds the world file from the map and height data (needs numpy, scipy, matplotlib).
+
+## Credits
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/). The map extract is from 2012, so newer buildings are missing. `src/world.bin.gz` is a derived database under the same licence. Heights: NASA SRTM. Building heights and some hillside houses are estimated. Libraries: three.js, PeerJS (MIT). Fonts: Barlow (OFL).
+
+All cars and makers are fictional. Not connected with any race or motorsport body.

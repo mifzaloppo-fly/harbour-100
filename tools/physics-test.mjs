@@ -1,0 +1,5 @@
+import {World} from '../src/wd.js';import {CARS} from '../src/cars.js';import {Vehicle} from '../src/vehicle.js';import fs from 'fs';import zlib from 'zlib';
+const b=zlib.gunzipSync(fs.readFileSync('src/world.bin.gz'));const w=new World(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
+// flat test pad
+const f={ground:(x,z,y,o)=>Object.assign(o,{y:0,nx:0,ny:1,nz:0,k:0,e:null}),walls:{near(){}},x0:-1e6,x1:1e6,z0:-1e6,z1:1e6};
+for(const i of[0,14,29,45,55,64,77,83,96]){const S=CARS[i],v=new Vehicle(S,f);let t=0,a=0;const dt=1/120;while(t<70){v.step(dt,{thr:1,brk:0,steer:0,hand:0});t+=dt;if(!a&&v.vf>27.78)a=t}const top=v.vf*3.6;while(v.vf>27.78)v.step(dt,{thr:0,brk:1,steer:0});let x=v.z;while(v.vf>.5)v.step(dt,{thr:0,brk:1,steer:0});const br=v.z-x;v.reset(0,0,0,0);for(let k=0;k<120*12;k++)v.step(dt,{thr:v.vf<25?.8:.1,brk:0,steer:k>600?1:0,hand:0});console.log(S.name.padEnd(28),'0-100',a.toFixed(1),`(${S.a100.toFixed(1)})`,'top',top|0,`(${S.top})`,'brake100',br|0,'lat g',(Math.abs(v.vf*v.r)/9.81).toFixed(2),'slip',(Math.atan2(v.vl,v.vf)*57).toFixed(1))}

@@ -1,0 +1,1 @@
+{"name":"harbour-100","version":"1.0.0","private":true,"type":"module","license":"MIT","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"^0.25.0"},"dependencies":{"three":"0.188.0","peerjs":"1.5.5","@fontsource/barlow-condensed":"^5.0.0","@fontsource/barlow":"^5.0.0"}}
