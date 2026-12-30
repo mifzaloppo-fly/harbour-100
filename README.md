@@ -37,7 +37,7 @@ npm run build   # writes docs/index.html, one self-contained file
 `tools/prep.py` rebuilds the world file from the map and height data (needs numpy, scipy, matplotlib).
 
 ## Credits
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/). The map extract is from 2012, so newer buildings are missing. `src/world.bin.gz` is a derived database under the same licence. Heights: NASA SRTM. Building heights and some hillside houses are estimated. Libraries: three.js, PeerJS (MIT). Fonts: Barlow (OFL).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/). The map extract is from 2012, so newer buildings are missing. `src/world.bin.gz` is a derived database under the same licence. Heights: NASA SRTM. Building heights and some hillside houses are estimated. Libraries: three.js, PeerJS (MIT). Rider hand shape: WebXR generic hand from @webxr-input-profiles/assets (MIT), reshaped into a glove by `tools/hand.py`. Fonts: Barlow (OFL).
 
 All cars and makers are fictional. Not connected with any race or motorsport body.
 
