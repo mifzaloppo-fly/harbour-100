@@ -42,3 +42,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 All cars and makers are fictional. Not connected with any race or motorsport body.
 
 `tools/prep.py` expects `data/monaco.osm.gz` and `data/N43E007.hgt`; both ship with the [GraphHopper](https://github.com/graphhopper/graphhopper/tree/master/core/files) sample files.
+
+## Inside the car
+
+Press C until the view is Inside, or press M to open the car's screen. It has a map, music, lights and weather. The music in `docs/play/music` is original, written in code by `tools/music.py`. The song Kamin plays through the artists' own YouTube video and is not part of this project. Songs a player adds stay on that player's device.
+
+Accounts use Firebase. `setup.sh` switches them on once, and `firestore.rules` lets each player read and change only their own save.

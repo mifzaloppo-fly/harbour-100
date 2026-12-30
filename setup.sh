@@ -7,6 +7,6 @@ firebase apps:list WEB --project $P 2>&1 | grep -q "1:" || firebase apps:create 
 echo "--- firebase $(firebase --version)"
 firebase deploy --only auth --project $P --non-interactive 2>&1 | tail -4
 T=$(gcloud auth print-access-token); U="https://identitytoolkit.googleapis.com/admin/v2/projects/$P/config"
-curl -s -X PATCH "$U?updateMask=signIn.email.enabled,signIn.email.passwordRequired" -H "Authorization: Bearer $T" -H "x-goog-user-project: $P" -H "Content-Type: application/json" -d '{"signIn":{"email":{"enabled":true,"passwordRequired":true}}}' | tr -d '\n ' | cut -c1-300; echo
+curl -s -X PATCH "$U?updateMask=signIn.email.enabled,signIn.email.passwordRequired" -H "Authorization: Bearer $T" -H "x-goog-user-project: $P" -H "Content-Type: application/json" -d '{"signIn":{"email":{"enabled":true,"passwordRequired":true}}}' | grep -m1 -A1 '"email"'
 firebase deploy --only firestore:rules,hosting --project $P --non-interactive 2>&1 | tail -4
 echo SETUP FINISHED
