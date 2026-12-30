@@ -3,7 +3,7 @@ import * as T from 'three';import META from './models.json';import {rng,clamp,le
 export {META};const L={},P={};
 const BASE=location.protocol.startsWith('http')?'models/':'https://harbour-100.web.app/play/models/';
 export const model=n=>L[n];
-export function need(n){return P[n]||=(async()=>{for(let k=0;;k++)try{const r=await fetch(BASE+n+'.bin?v=1');if(!r.ok)throw Error(r.status);let b=await r.arrayBuffer();if(new Uint8Array(b,0,1)[0]===31)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+export function need(n){return P[n]||=(async()=>{for(let k=0;;k++)try{const r=await fetch(BASE+n+'.bin?v=2');if(!r.ok)throw Error(r.status);let b=await r.arrayBuffer();if(new Uint8Array(b,0,1)[0]===31)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const h=new DataView(b).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,h)).trim());m.b=b.slice(4+h);if(m.img){const[o,l]=m.img,im=await createImageBitmap(new Blob([new Uint8Array(m.b,o,l)],{type:'image/webp'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'});const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;m.tex=t}return L[n]=m}catch(e){if(k>1){P[n]=null;throw e}await new Promise(r=>setTimeout(r,700*(k+1)))}})()}
 // one part of a model, scaled for this car
 export function part(S,k,sc=S.ms){const m=L[S.mdl],g=m?.g[k];if(!g)return null;const n=g.v,u=new Uint8Array(m.b,g.o,n*20),col=i=>u.subarray(i*n,i*n+n),p=new Float32Array(n*3),N=new Int8Array(n*4),X=new Uint8Array(n*4),C=new Uint8Array(n*4),A=new Float32Array(n),uv=new Uint16Array(n*2);

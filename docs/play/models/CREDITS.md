@@ -17,3 +17,6 @@ The vehicle bodies in Harbour 100 are adapted from these free models. All were c
 | alpha | [Motorcycle](https://sketchfab.com/3d-models/motorcycle-135b505f55bb4da0b82b8987a34443b2) | eriklys | CC BY 4.0 |
 
 Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Ground, trees and grass
+Made from CC0 (public domain) pictures: Poly Haven (Aerial Grass Rock, Gravel Ground 01, Rock Face 03, Fir Tree 01) and ambientCG (leaf and bark sets). Prepared by `tools/nature.py`; files in `docs/play/nat/`.

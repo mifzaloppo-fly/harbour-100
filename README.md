@@ -55,3 +55,6 @@ The Riviera Highway runs 42 km from Nice through Monaco to Menton, Ventimiglia a
 
 
 Vehicle bodies are adapted from free CC BY 4.0 and CC0 models: see [docs/play/models/CREDITS.md](docs/play/models/CREDITS.md). They are converted by `tools/models.py`.
+
+## Ground, trees and grass
+Made from CC0 (public domain) pictures: Poly Haven (Aerial Grass Rock, Gravel Ground 01, Rock Face 03, Fir Tree 01) and ambientCG (leaf and bark sets). Prepared by `tools/nature.py`; files in `docs/play/nat/`.

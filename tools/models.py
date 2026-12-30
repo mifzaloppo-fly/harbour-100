@@ -216,6 +216,8 @@ def build(name,cfg,out):
     if 'fork' in R['F']:
         q={a:v.copy() for a,v in R['F']['fork'].items() if a!='ao'};q=simplify(q,1500,55);q['P']=q['P']+np.array([0,dims['wr'],dims['zf']]);parts.append(q)
     lo=cat(parts);lo['ao']=ao(lo,lo['P'],nr=20);L.append(('low',lo))
+    if not cfg.get('bike'):
+        fa=lo.copy();fa.pop('ao');big=np.linalg.norm(np.cross(fa['P'][:,1]-fa['P'][:,0],fa['P'][:,2]-fa['P'][:,0]),axis=1)>1.5e-4;fa=simplify(sub(fa,big),1100,60);fa['ao']=ao(fa,fa['P'],nr=20);L.append(('far',fa))
     img,uvm=at.pack();off=0
     for k,s in L:
         a,b,m=encode(s,at,uvm);pad=(-len(a)-len(b))%4;m['o']=off;off+=len(a)+len(b)+pad;meta['g'][k]=m;bin.append(a+b+b'\0'*pad)
