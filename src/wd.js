@@ -16,7 +16,7 @@ export class World{
  mkEdge(e,id){
   const[a,z,nm,c,w,ow,f,q]=e;let P=[];for(let i=0;i<q.length;i+=3)P.push([q[i]/10,q[i+2]/10,q[i+1]/10]);
   const O=[];for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;O.push(p1);
-   const b=Math.abs(ang(p1,p2,p0,p1))+Math.abs(ang(p2,p3,p1,p2)),k=b>.5?3:b>.12?2:1;
+   const b=Math.abs(ang(p1,p2,p0,p1))+Math.abs(ang(p2,p3,p1,p2)),gk=Math.abs(gr(p1,p2)-gr(p0,p1))+Math.abs(gr(p2,p3)-gr(p1,p2)),k=b>.5?3:b>.12||gk>.02?2:1;
    for(let j=1;j<k;j++){const t=j/k;O.push([0,1,2].map(m=>.5*(2*p1[m]+(p2[m]-p0[m])*t+(2*p0[m]-5*p1[m]+4*p2[m]-p3[m])*t*t+(3*p1[m]-p0[m]-3*p2[m]+p3[m])*t*t*t)))}}
   O.push(P[P.length-1]);const n=O.length,E={id,a,z,name:nm,c,w:w/10,hw:w/20,ow,t:f&1,b:f&2,n,X:new Float32Array(n),Y:new Float32Array(n),Z:new Float32Array(n),S:new Float32Array(n)};
   O.forEach((p,i)=>{E.X[i]=p[0];E.Y[i]=p[1];E.Z[i]=p[2];if(i)E.S[i]=E.S[i-1]+Math.hypot(p[0]-O[i-1][0],p[2]-O[i-1][2])});E.L=E.S[n-1];return E}
@@ -69,6 +69,7 @@ export class World{
   for(let i=0;i<m;i++){const r=this.route(S[i],S[(i+1)%n],true,head,loop&&i===m-1?first:0);if(!r)return null;first=first||r[0].d;head=r[r.length-1].d;if(out.length)r.shift();out.push(...r)}
   if(loop)out.pop();return this.path(out,loop?null:S[0].s,loop?null:S[n-1].s,loop)}
 }
+const gr=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[2]-a[2]);return d<.1?0:(b[1]-a[1])/d};
 function ang(a,b,c,d){const x=Math.atan2(b[0]-a[0],b[2]-a[2])-Math.atan2(d[0]-c[0],d[2]-c[2]);const r=Math.atan2(Math.sin(x),Math.cos(x));return isFinite(r)?r:0}
 const key=(x,z,s)=>Math.floor(x/s)*8192+Math.floor(z/s);
 class TriHash{constructor(){this.v=[];this.m=new Map;this.k=[];this.e=[]}

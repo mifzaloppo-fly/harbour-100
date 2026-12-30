@@ -12,6 +12,7 @@ A realistic car simulator that runs in the browser: **100 cars** on the **real s
 - Free drive with traffic, three races against seven rivals, and rooms for up to 12 players
 - Sunrise, midday, sunset and night; clear, rain, after rain and sea mist
 - Wet-road reflections, bloom, haze, Gerstner-wave sea, tyre smoke, motion blur and slow motion
+- Four-wheel physics: suspension on each wheel, weight transfer, tyre slip and wheelspin, engine and gears, downforce
 - Mouse, keyboard, PS4/PS5 controller and touch
 
 ## Controls

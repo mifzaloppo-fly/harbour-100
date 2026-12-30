@@ -184,7 +184,7 @@ for nd,L in inc.items():
     for i in range(len(L)):
         for j in range(i):
             u=pos[L[i]]-pos[nd];v=pos[L[j]]-pos[nd]
-            if u@v<-.6*np.hypot(*u)*np.hypot(*v):sec.append((L[i],nd,L[j]))
+            if u@v<-.35*np.hypot(*u)*np.hypot(*v):sec.append((L[i],nd,L[j]))
 # crossings and neighbours
 segs=[];
 for ei,e in enumerate(edges):
@@ -217,7 +217,7 @@ for it in range(40):
     for i in range(M):
         if w0[i]:row([i],[1],base[i],math.sqrt(w0[i]))
         else:row([i],[1],base[i],1e-3)
-    for a,m,c in sec:row([a,m,c],[1,-2,1],0,1.6)
+    for a,m,c in sec:row([a,m,c],[1,-2,1],0,9)
     for q,(a,c,L) in enumerate(fir):
         gr=(hh[c]-hh[a])/L
         if abs(gr)>.105:g[q]=min(g[q]+.5,8)
@@ -230,7 +230,7 @@ for it in range(40):
         if cw[q]:row([a,b2,c,d],[.5,.5,-.5,-.5],max(df,6.7),cw[q])
     A=sp.csr_matrix((V,(R,C)),shape=(k,M));hh=sl.spsolve((A.T@A).tocsc(),A.T@np.array(b))
     hh=np.maximum(hh,1.9) if it<39 else np.maximum(hh,1.6)
-gr=np.array([(hh[c]-hh[a])/L for a,c,L in fir]);print('nodes',M,'grade p50/p95/max',np.percentile(abs(gr),[50,95,100]).round(3))
+gr=np.array([(hh[c]-hh[a])/L for a,c,L in fir]);cu=np.array([abs((hh[c]-hh[m])/seglen(m,c)-(hh[m]-hh[a])/seglen(a,m))/((seglen(a,m)+seglen(m,c))/2) for a,m,c in sec]);print('curvature p50/p95/p99',np.percentile(cu,[50,95,99]).round(4));print('nodes',M,'grade p50/p95/max',np.percentile(abs(gr),[50,95,100]).round(3))
 cd=[(hh[segs[i][1]]+hh[segs[i][2]]-hh[segs[j][1]]-hh[segs[j][2]])/2 for i,j in cross];print('crossings',len(cd),'min clearance',np.percentile(cd,[0,5,50]).round(1) if cd else '')
 for la,lo,h in ANCH:
     d=np.hypot(*(pos-P(la,lo)).T);j=d.argmin();print(h,round(hh[j],1),round(d[j]),end=' | ')
