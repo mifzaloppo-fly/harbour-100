@@ -69,7 +69,7 @@ export class World{
  cuts(ax,az,bx,bz,y){const R=8+Math.hypot(bx-ax,bz-az)/2,cx=Math.floor((ax+bx)/32),cz=Math.floor((az+bz)/32),n=Math.ceil(R/16);const q={},r={};for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(const p of this.ch.get((cx+i)*8192+cz+j)||[]){if(Math.abs(p.y-y)>3)continue;this.at(p.e,p.s,q);this.at(p.e,p.s+3.1,r);const ux=r.x-q.x,uz=r.z-q.z,vx=bx-ax,vz=bz-az,d=ux*vz-uz*vx;if(Math.abs(d)<1e-6)continue;const t=((ax-q.x)*vz-(az-q.z)*vx)/d,u=((ax-q.x)*uz-(az-q.z)*ux)/d;if(t>=0&&t<=1&&u>=0&&u<=1)return true}return false}
  // highest surface that the wheel at height y can stand on
  ground(x,z,y,o){const r=this.tri.query(x,z,y+.9,o);const t=this.terrain(x,z);
-  if(r&&(o.y>y-1.6||t>y+1.4||o.y>=t-.5))return o;
+  if(r&&(y<o.y+5.2||t>y+1.4||o.y>=t-.5))return o;
   if(!r&&t>y+3.5&&this.tri.query(x,z,y+6,o))return o;
   o.y=t;const e=1;let nx=this.terrain(x-e,z)-this.terrain(x+e,z),nz=this.terrain(x,z-e)-this.terrain(x,z+e);const l=Math.hypot(nx,2*e,nz);o.nx=nx/l;o.ny=2*e/l;o.nz=nz/l;o.k=2;o.e=null;return o}
  // ---- routing over real streets
