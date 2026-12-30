@@ -57,7 +57,7 @@ for i in range(120):
     for a,e in zip(P,P[1:]):d.line([a[0],a[1],e[0],e[1]],fill=tuple(int(min(255,v*255)) for v in c)+(255,),width=max(1,int(a[2])))
 A[768:1024,512:768]=np.asarray(t.resize((256,256),Image.LANCZOS)).astype(np.float32)/255
 bk=np.asarray(Image.open(f'{S}/bark.webp').convert('RGB').resize((768,256),Image.LANCZOS)).astype(np.float32)/255
-A[768:1024,768:896,:3]=np.asarray(Image.fromarray((bk[:,0:128]*255).astype(np.uint8)))/255.;A[768:1024,896:1024,:3]=bk[:,512:640]*np.array([1.05,.8,.62]);A[768:1024,768:,3]=1
+A[768:1024,768:896,:3]=np.asarray(Image.fromarray((bk[:,0:128]*255).astype(np.uint8)))/255.;A[768:1024,896:1024,:3]=np.clip((lum(bk[:,512:640])*.62+bk[:,512:640]*.38)*np.array([.86,.74,.64]),0,1);A[768:1024,768:,3]=1
 # spread leaf colour into the clear parts so edges stay clean when small
 c=A[...,:3]*A[...,3:];w=A[...,3:].copy()
 for _ in range(9):
