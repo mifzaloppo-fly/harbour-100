@@ -81,7 +81,7 @@ export function stoneMaterial(clip){return patch(std({vertexColors:true,roughnes
  if(vE<.005){if(aN.y>.6){vec2 g=abs(fract(p/.6)-.5);float f=fwidth(p.x/.6)+fwidth(p.y/.6);diffuseColor.rgb*=1.-.35*smoothstep(.485-f,.5,max(g.x,g.y))*(1.-smoothstep(.2,.8,f));}else{vec2 b=vec2(p.x/.9+floor(p.y/.42)*.5,p.y/.42);vec2 g=abs(fract(b)-.5);float f=fwidth(b.x)+fwidth(b.y);diffuseColor.rgb*=1.-.4*smoothstep(.44-f,.5,max(g.x,g.y))*(1.-smoothstep(.3,1.,f));diffuseColor.rgb*=.85+.3*h12(floor(b));}}
  diffuseColor.rgb*=mix(1.,.6,uAtm[2].y*step(vE,.05));}`,rough:'float roughnessFactor=mix(.9,.4,uAtm[2].y*step(vE,.05));',
  out:'if(vE>1.5)outgoingLight=vColor.rgb*(vE>2.5?mix(1.,vE*4.,uAtm[2].z):vE*3.);else if(vE>.05)outgoingLight=diffuseColor.rgb*vec3(1.,.82,.58)*1.7*vE;else outgoingLight+=diffuseColor.rgb*lampAt(vW)*.9;'})}
-export function outerTerrain(){return patch(std({roughness:.95}),{key:'terrO',vp:'attribute vec3 aT;varying vec3 vT;',v:'vT=aT;',fp:'varying vec3 vT;',
+export function outerTerrain(){return patch(std({roughness:.95,polygonOffset:true,polygonOffsetFactor:.5,polygonOffsetUnits:6}),{key:'terrO',vp:'attribute vec3 aT;varying vec3 vT;',v:'vT=aT;',fp:'varying vec3 vT;',
  pre:'{vec2 q=(vW.xz-uMap.xy)/uMap.zw;if(vW.y<-2.5||q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)discard;if(abs(vT.x)<12.2&&vW.y<vT.y+6.6&&vW.y>vT.y-3.)discard;}',
  map:`{vec2 p=vW.xz;vec4 n=texture2D(tN,p*.021),m=texture2D(tN,p*.17),k=texture2D(tN,p*1.1),b=texture2D(tN,p*.0021);vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float s=1.-abs(N.y);
  vec3 rock=mix(vec3(.36,.33,.28),vec3(.62,.58,.5),m.r*.7+n.b*.4)*(.7+.5*k.a);rock*=.8+.3*smoothstep(.3,.7,texture2D(tN,vec2(p.x+p.y,vW.y*3.)*.03).b);
@@ -90,7 +90,7 @@ export function outerTerrain(){return patch(std({roughness:.95}),{key:'terrO',vp
  nrm:'{vec2 p=vW.xz;float e=.6;vec4 a=texture2D(tN,p*.17);vec2 d=vec2(a.r-texture2D(tN,(p+vec2(e,0.))*.17).r,a.r-texture2D(tN,(p+vec2(0.,e))*.17).r)*1.6*exp(-length(vFV)*.006);normal=normalize(normal+(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz);}',
  out:'outgoingLight+=diffuseColor.rgb*lampAt(vW)*.8*vT.z;'})}
 export function signMaterial(t){return patch(std({map:t,roughness:.6}),{key:'sign',out:'outgoingLight+=diffuseColor.rgb*(.12+uAtm[2].z*.55);'})}
-export function terrainMaterial(){return patch(std({roughness:.95}),{key:'terrain',
+export function terrainMaterial(){return patch(std({roughness:.95,polygonOffset:true,polygonOffsetFactor:.5,polygonOffsetUnits:6}),{key:'terrain',
  pre:'{vec2 q=(vW.xz-uMap.xy)/uMap.zw;if(texture2D(tSDF,q).r<0.)discard;vec4 t=texture2D(tTun,q);if(t.a>.5){float y=t.r*255.*.7;if(vW.y<y+6.6)discard;}}',
  map:`{vec2 p=vW.xz,q=(p-uMap.xy)/uMap.zw;vec4 z=texture2D(tZone,q),n=texture2D(tN,p*.021),m=texture2D(tN,p*.17),k=texture2D(tN,p*1.1);vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float s=1.-abs(N.y);
  vec3 rock=mix(vec3(.36,.33,.28),vec3(.62,.58,.5),m.r*.7+n.b*.4)*(.7+.5*k.a);rock*=.8+.3*smoothstep(.3,.7,texture2D(tN,vec2(p.x+p.y,vW.y*3.)*.03).b);
