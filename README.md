@@ -12,7 +12,7 @@ A realistic car simulator that runs in the browser: **100 cars** on the **real s
 - Free drive with traffic, three races against seven rivals, and rooms for up to 12 players
 - Sunrise, midday, sunset and night; clear, rain, after rain and sea mist
 - Wet-road reflections, bloom, haze, Gerstner-wave sea, tyre smoke, motion blur and slow motion
-- Keyboard, PS4/PS5 controller and touch
+- Mouse, keyboard, PS4/PS5 controller and touch
 
 ## Controls
 | | Keyboard | PS4/PS5 |
@@ -23,6 +23,8 @@ A realistic car simulator that runs in the browser: **100 cars** on the **real s
 | Slow motion | F | L1 |
 | Camera / reset | C / R | Triangle / Circle |
 | Horn / lights | H / L | Square / D-pad up |
+
+**Mouse:** hold left to accelerate, right to brake, move left or right to steer, press the wheel for the handbrake, roll it to change camera.
 
 ## Build
 ```
