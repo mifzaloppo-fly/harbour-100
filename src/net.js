@@ -20,7 +20,7 @@ export class Net{constructor(o){this.o=o;this.players=new Map;this.on=false;this
  lost(){const c=this.code,p=this.pub;this.leave(true);this.o.say('Host left. Reconnecting…');const G=this.gen;setTimeout(()=>{if(G===this.gen)this.join(c,true,p).then(r=>{if(r!=='ok'&&r!=='cancelled')this.o.say(r);this.o.change()})},400+Math.random()*2500)}
  add(q){const id=String(q.id);if(id===this.id)return;const p={id,name:cleanName(q.name),car:Math.floor(num(q.car,0,1099)),paint:/^#[0-9a-f]{6}$/i.test(q.paint)?q.paint:'#c4121a',buf:[],s:null};this.players.set(id,p);this.o.join(p)}
  recv(m,from){const p=this.players.get(String(m.id));switch(m.t){
-   case's':if(p&&Array.isArray(m.d)&&m.d.length>=11){const d=m.d.map(v=>num(v,-1e4,1e4));p.buf.push({t:performance.now(),d});if(p.buf.length>12)p.buf.shift()}break;
+   case's':if(p&&Array.isArray(m.d)&&m.d.length>=11){const d=m.d.map(v=>num(v,-1e6,1e6));p.buf.push({t:performance.now(),d});if(p.buf.length>12)p.buf.shift()}break;
    case'join':this.add(m);this.o.say(`${cleanName(m.name)} joined`);this.o.change();break;
    case'left':if(p){this.players.delete(p.id);this.o.leave(p);this.o.say(`${p.name} left`);this.o.change()}break;
    case'car':if(p){p.car=Math.floor(num(m.car,0,1099));p.paint=/^#[0-9a-f]{6}$/i.test(m.paint)?m.paint:p.paint;p.name=cleanName(m.name);this.o.recar(p);this.o.change()}break;

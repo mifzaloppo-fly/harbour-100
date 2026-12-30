@@ -1,38 +1,51 @@
 {
-  "hosting": {
-    "site": "harbour-100",
-    "public": "docs",
-    "ignore": [
-      "preview.jpg",
-      ".nojekyll"
-    ],
+ "hosting": {
+  "site": "harbour-100",
+  "public": "docs",
+  "ignore": [
+   "preview.jpg",
+   ".nojekyll"
+  ],
+  "headers": [
+   {
+    "source": "**",
     "headers": [
-      {
-        "source": "**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/@(img|play/music)/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=604800"
-          }
-        ]
-      }
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
     ]
-  },
-  "firestore": {
-    "rules": "firestore.rules"
-  },
-  "auth": {
-    "providers": {
-      "emailPassword": true
-    }
+   },
+   {
+    "source": "/@(img|play/music)/**",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "public, max-age=604800"
+     }
+    ]
+   },
+   {
+    "source": "/play/models/**",
+    "headers": [
+     {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+     },
+     {
+      "key": "Cache-Control",
+      "value": "public, max-age=604800"
+     }
+    ]
+   }
+  ]
+ },
+ "firestore": {
+  "rules": "firestore.rules"
+ },
+ "auth": {
+  "providers": {
+   "emailPassword": true
   }
+ }
 }

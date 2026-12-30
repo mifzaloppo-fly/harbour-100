@@ -52,3 +52,6 @@ Accounts use Firebase. `setup.sh` switches them on once, and `firestore.rules` l
 ## Beyond Monaco
 
 The Riviera Highway runs 42 km from Nice through Monaco to Menton, Ventimiglia and Sanremo. The hills and coastline are real (NASA height data). The highway route is worked out by `tools/outer.py`, and the streets of those four towns are invented. The land is built a piece at a time as you drive (`src/outer.js`).
+
+
+Vehicle bodies are adapted from free CC BY 4.0 and CC0 models: see [docs/play/models/CREDITS.md](docs/play/models/CREDITS.md). They are converted by `tools/models.py`.

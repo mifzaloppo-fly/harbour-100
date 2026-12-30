@@ -1,6 +1,6 @@
 // 100 invented cars. Bodies are lofted from side/plan/section curves, then lamps, grilles, seams etc. are projected on.
 import * as T from 'three';
-import {rng,clamp,lerp} from './wd.js';import {BIKES} from './bikes.js';
+import {rng,clamp,lerp} from './wd.js';import {BIKES} from './bikes.js';import {assign} from './models.js';
 export const CLASSES={
  city:{n:'City',L:3.85,W:1.72,H:1.5,wb:2.48,fo:.74,gc:.17,wr:.31,nose:.74,cowl:.99,belt:.98,deck:.98,tail:.95,c:[1.02,.42,-1.35,-1.78],cy:0,p:[55,115],m:[950,1200],v:[158,195],dr:'F'},
  hot:{n:'Hot hatch',L:4.25,W:1.82,H:1.42,wb:2.62,fo:.82,gc:.14,wr:.335,nose:.72,cowl:.96,belt:.96,deck:.99,tail:.96,c:[1.1,.4,-1.35,-1.95],p:[150,310],m:[1200,1450],v:[225,275],dr:'F'},
@@ -56,6 +56,7 @@ export const CARS=[];
  const BM={sportbike:['Raiko','Corvara','Tavro','Kurogane'],naked:['Halden','Raiko','Corvara','Brandvoss'],cruiser:['Ironvale','Ridgeback','Dunmore','Stormbird'],touring:['Halden','Bergfell','Brandvoss','Norrvik'],scooter:['Pipit','Zephra','Lirio','Hoshira'],cafe:['Calder','Marlowe','Stormbird','Corvara'],dirt:['Kurogane','Bergfell','Tavro','Halden'],ebike:['Lumen','Zephra','Kestane','Volta-9']},BW=['Shrike','Viento','Talon','Vagrant','Drifter','Wasp','Comet','Rapide','Mantis','Lynx','Falchion','Breeze','Outrider','Tempest','Pilgrim','Vandal','Martlet','Gecko','Longhaul','Specter','Dune','Cinder','Arrow','Badger'],BS=['125','250','400','500','650','750','900','1000','1200','R','S','Custom'];
  for(let n=0;n<50;n++)for(const k in BIKES){const Q=BIKES[k];let nm,cc;const q=clamp(n/49*.8+R()*.2,0,1);do{cc=k==='ebike'?pick(['E1','E2','E-R','Plus','Pro','S']):k==='scooter'||k==='dirt'?pick(['125','150','250','300','350','450']):pick(BS.slice(2));nm=`${pick(BM[k])} ${pick(BW)} ${cc}`}while(used.has(nm));used.add(nm);
   const L=(a,b=q)=>lerp(a[0],a[1],b),hp=Math.round(L(Q.hp)),S={id,name:nm,cls:Q.n,k,seed:id,bike:k,L:Q.wb+Q.wr*2+.06,W:.78,H:Q.bar[0]+.45,wb:Q.wb,wr:Q.wr,gc:.14,zf:Q.wb/2+.02,zr:-Q.wb/2+.02,c:[.3,.1,-.3,-.5],belt:.8,cowl:.8,nose:.7,deck:.8,tail:.8,rim:R()*7|0,paint:PAINTS[R()*16|0],stripe:R()<.4?1:0,wing:0,fascia:0,lamp:0,rear:0,duo:0,hp,mass:Math.round(L(Q.m,1-q*.5+R()*.3)),top:Math.round(L(Q.v)),ev:k==='ebike',dr:'R',grip:L(Q.g)};S.gears=S.ev||k==='scooter'?1:6;S.red=Math.round(L(Q.red)/100)*100;S.cyl=S.ev?0:Q.cyl[R()*Q.cyl.length|0];if(k==='sportbike'&&hp>130)S.cyl=4;S.brake=S.grip*9.4;S.a100=5;if(id===700)Object.assign(S,{name:'Raiko Ember 990 RR',paint:'#ff5a00',hp:198,mass:268,top:299,grip:1.24,cyl:4,red:13800,stripe:1,brake:11.7});CARS.push(S);id++}}
+CARS.forEach(assign);
 export const stat=S=>({speed:clamp((S.top-120)/310,0,1),accel:clamp(1-(S.a100-2)/13,.04,1),grip:clamp((S.grip-.75)/.68,0,1),brake:clamp((S.brake-7.5)/6.8,0,1)});
 // smooth curve through points (monotone cubic)
 function curve(P){P=P.slice().sort((a,b)=>a[0]-b[0]);const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/Math.max(1e-4,P[i+1][0]-P[i][0]));for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]));
