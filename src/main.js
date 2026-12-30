@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {World,ROUTES,clamp,lerp,rng} from './wd.js';
 import {CARS,CLASSES,PAINTS,carGeometry,wheelGeometry,stat} from './cars.js';
-import {U,atm,LAY,noiseTex,facades,Sky,sea,Post,carMaterial} from './gfx.js';
+import {U,atm,LAY,noiseTex,facades,Sky,sea,Post,carMaterial,setLite} from './gfx.js';
 import {buildCity} from './city.js';
 import {Vehicle,sprint} from './vehicle.js';
 import {Net,SAY,cleanName} from './net.js';
@@ -14,7 +14,7 @@ const QS={low:{n:'Low',sc:.8,ms:0,refl:0,sh:1024,sr:60,detail:150,trees:4200,tre
 const cv=$('#c');const renderer=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.autoClear=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.NoToneMapping;renderer.outputColorSpace=T.LinearSRGBColorSpace;renderer.info.autoReset=false;
 function guess(){if(touch)return'low';let s='';try{const g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');s=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch{}if(/HD Graphics (\d{3}|\d{4})?\b/i.test(s)&&!/Iris/i.test(s))return'low';return/Intel|UHD|Iris|Vega|Radeon\(TM\) Graphics|Radeon Graphics|Mali|Adreno|SwiftShader|llvmpipe/i.test(s)?'medium':/RTX|RX [67]|Apple M/i.test(s)?'high':'medium'}
 const set=store.get('set',{q:'',time:'sunrise',wx:'clear',vol:.7,name:'',car:55,paint:'',assist:true,line:true,slow:true,units:'km/h',traffic:1,cam:0});if(!QS[set.q])set.q=guess();if(!set.neon){set.neon=1;set.time='sunset'}const save=()=>store.set('set',set);
-const url=new URLSearchParams(location.search);if(QS[url.get('q')])set.q=url.get('q');const Q=QS[set.q];
+const url=new URLSearchParams(location.search);if(QS[url.get('q')])set.q=url.get('q');const Q=QS[set.q];setLite(set.q==='low');
 const TIMES={sunrise:{n:'Sunrise',s:[.88,.3,.42],c:[1,.7,.44],i:5.4,ex:1.12,env:1.5,night:0,mie:1.6,tint:[1.05,.985,.9],lift:[.0,.25,.4],sat:1.12,haze:1.0},day:{n:'Midday',s:[.45,.8,.42],c:[1,.95,.87],i:5.6,ex:.72,env:1.25,night:0,mie:.7,tint:[1.02,1,.97],lift:[0,.1,.2],sat:1.08,haze:.35},sunset:{n:'Neon sunset',s:[.82,.105,.56],c:[1,.46,.3],i:4.4,ex:1.16,env:1.3,night:.62,mie:1.6,tint:[1.03,.98,1.02],lift:[.12,.04,.55],sat:1.12,haze:.5,neon:1},night:{n:'Night',s:[.4,.62,.5],c:[.55,.68,1],i:.16,ex:1.55,env:1.0,night:1,mie:1,tint:[1,.99,1.02],lift:[0,.15,.5],sat:1.1,haze:0}};
 const WX={clear:{n:'Clear',cov:.46,wet:0,rain:0,fog:1,sun:1,chop:.8},rain:{n:'Rain',cov:.97,wet:1,rain:1,fog:3.4,sun:.07,chop:1.5},wet:{n:'After rain',cov:.6,wet:.92,rain:0,fog:1.7,sun:.92,chop:1},fog:{n:'Sea mist',cov:.62,wet:.35,rain:0,fog:8,sun:.6,chop:.5}};
 // ---------- scene
