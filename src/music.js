@@ -1,9 +1,9 @@
 // The car's music: original songs, the official Kamin video, and songs the player adds (kept on their own device).
 const base=/^https?:$/.test(location.protocol)?'music/':'https://harbour-100.web.app/play/music/';
 const S=(id,title,dur)=>({id,title,artist:'Harbour FM',dur,src:base+id+'.m4a'});
-export const KAMIN='6SEr1XcZG4M';
+export const KAMIN='nOeJuoFs6sM';
 export class Music{constructor(o){this.o=o;this.a=new Audio;this.a.preload='none';this.v=.8;this.cur=null;this.on=false;this.sh=false;this.uid='guest';
-  this.lists=[{id:'kamin',name:'Kamin',sub:'For everyone',c:['#ff1f8a','#ff8a3c'],t:[{id:'yt1',title:'Kamin',artist:'EMIN, JONY',yt:KAMIN,rate:1,dur:0},{id:'yt2',title:'Kamin (slowed)',artist:'EMIN, JONY',yt:KAMIN,rate:.75,dur:0},S('ember-road','Ember Road',101),S('grey-morning','Grey Morning Drive',106),S('neon-harbour','Neon Harbour',95),S('salt-and-sunset','Salt and Sunset',107),S('corniche-nights','Corniche Nights',89),S('casino-lights','Casino Lights',83),S('tunnel-run','Tunnel Run',76),S('hundred-horses','Hundred Horses',79)]},{id:'mine',name:'Your One',sub:'Your own songs',c:['#5b2bff','#19b8ff'],t:[]}];
+  this.lists=[{id:'kamin',name:'Kamin',sub:'For everyone',c:['#ff1f8a','#ff8a3c'],t:[{id:'yt1',title:'Kamin',artist:'EMIN, JONY',yt:KAMIN,rate:1,dur:185},{id:'yt2',title:'Kamin (slowed)',artist:'EMIN, JONY',yt:KAMIN,rate:.75,dur:185},S('ember-road','Ember Road',101),S('grey-morning','Grey Morning Drive',106),S('neon-harbour','Neon Harbour',95),S('salt-and-sunset','Salt and Sunset',107),S('corniche-nights','Corniche Nights',89),S('casino-lights','Casino Lights',83),S('tunnel-run','Tunnel Run',76),S('hundred-horses','Hundred Horses',79)]},{id:'mine',name:'Your One',sub:'Your own songs',c:['#5b2bff','#19b8ff'],t:[]}];
   this.a.onended=()=>this.next(1);this.a.onerror=()=>{if(this.cur&&!this.cur.yt&&this.on){this.on=false;o.toast('That song could not play');this.change()}};this.a.onplay=this.a.onpause=()=>{if(!this.cur?.yt){this.on=!this.a.paused;this.change()}}}
  change(){this.o.change?.()}
  find(id){for(const l of this.lists){const i=l.t.findIndex(t=>t.id===id);if(i>=0)return[l,i]}return null}
