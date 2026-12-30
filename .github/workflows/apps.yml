@@ -1,0 +1,45 @@
+name: Build apps
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/apps.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apps
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p app/windows/game && cp docs/play/index.html app/windows/game/index.html
+        shell: bash
+      - run: npm install --no-audit --no-fund && npm run dist
+        working-directory: app/windows
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: app/windows/dist/Harbour-100-Setup.exe }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: app/android/build.sh
+      - name: Hand the unsigned APK over for signing
+        run: |
+          mkdir /tmp/o && cp app/android/out/Harbour-100-unsigned.apk app/android/out/apksigner.jar /tmp/o/
+          cd /tmp/o && git init -q -b ci-build && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Unsigned Android build"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-build
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: out }
+      - run: |
+          V=v$(cat app/version.txt); [ -f app/signed/Harbour-100.apk ] && cp app/signed/Harbour-100.apk out/
+          gh release view $V >/dev/null 2>&1 || gh release create $V --title "Harbour 100 $V" --notes "Windows: run Harbour-100-Setup.exe. Android: open Harbour-100.apk. Both open the newest version of the game by themselves."
+          gh release upload $V out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }

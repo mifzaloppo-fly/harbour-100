@@ -2,7 +2,7 @@
 
 A realistic car simulator that runs in the browser: **100 cars** on the **real streets of Monaco**, with races, traffic, weather and online multiplayer.
 
-**Play:** https://mifzaloppo-fly.github.io/harbour-100/
+**Play or download:** https://harbour-100.web.app/
 
 ![Harbour 100](docs/preview.jpg)
 

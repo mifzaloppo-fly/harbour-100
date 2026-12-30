@@ -1,3 +1,8 @@
 node_modules/
 data/
-tools/t3.mjs
+app/windows/game/
+app/windows/dist/
+app/android/assets/
+app/android/out/
+*.keystore
+*.jks

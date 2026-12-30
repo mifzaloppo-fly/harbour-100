@@ -1,0 +1,4 @@
+{"name":"harbour-100","productName":"Harbour 100","version":"1.0.0","description":"Harbour 100 car simulator","author":"mifzaloppo-fly","main":"main.js","license":"MIT",
+"scripts":{"dist":"electron-builder --win nsis --publish never"},
+"devDependencies":{"electron":"38.0.0","electron-builder":"26.0.12"},
+"build":{"appId":"app.harbour100.game","files":["main.js","game/**"],"directories":{"output":"dist"},"win":{"icon":"icon.png","target":[{"target":"nsis","arch":["x64"]}]},"nsis":{"oneClick":true,"perMachine":false,"createDesktopShortcut":"always","artifactName":"Harbour-100-Setup.exe"}}}

@@ -1,3 +1,4 @@
 {
-  "hosting": { "public": "docs", "ignore": ["preview.jpg"] }
+  "hosting": { "site": "harbour-100", "public": "docs", "ignore": ["preview.jpg", ".nojekyll"],
+    "headers": [{ "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }] }
 }
