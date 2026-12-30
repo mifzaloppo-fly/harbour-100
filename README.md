@@ -48,3 +48,7 @@ All cars and makers are fictional. Not connected with any race or motorsport bod
 Press C until the view is Inside, or press M to open the car's screen. It has a map, music, lights and weather. The music in `docs/play/music` is original, written in code by `tools/music.py`. The song Kamin plays through the artists' own YouTube video and is not part of this project. Songs a player adds stay on that player's device.
 
 Accounts use Firebase. `setup.sh` switches them on once, and `firestore.rules` lets each player read and change only their own save.
+
+## Beyond Monaco
+
+The Riviera Highway runs 42 km from Nice through Monaco to Menton, Ventimiglia and Sanremo. The hills and coastline are real (NASA height data). The highway route is worked out by `tools/outer.py`, and the streets of those four towns are invented. The land is built a piece at a time as you drive (`src/outer.js`).

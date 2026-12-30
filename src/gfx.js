@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {clamp,lerp,rng} from './wd.js';
 export const atm=new Float32Array(12); // [sunDir,haze] [sunFog rgb, falloff] [time,wet,night,rain]
-export const U={uAtm:{value:atm},tN:{value:null},tLamp:{value:null},tSDF:{value:null},tZone:{value:null},tTun:{value:null},uMap:{value:new T.Vector4()},tRefl:{value:null},uRefl:{value:new T.Vector4()},uRP:{value:new T.Vector4()},tFA:{value:null},tFN:{value:null},tSky:{value:null},uCave:{value:0},uNeon:{value:0},tPlate:{value:null},tAsph:{value:null},tCube:{value:null},uCube:{value:0}};
+export const U={uRing:{value:new T.Vector4()},uAtm:{value:atm},tN:{value:null},tLamp:{value:null},tSDF:{value:null},tZone:{value:null},tTun:{value:null},uMap:{value:new T.Vector4()},tRefl:{value:null},uRefl:{value:new T.Vector4()},uRP:{value:new T.Vector4()},tFA:{value:null},tFN:{value:null},tSky:{value:null},uCave:{value:0},uNeon:{value:0},tPlate:{value:null},tAsph:{value:null},tCube:{value:null},uCube:{value:0}};
 const F=T.ShaderChunk;
 export const FOGFN=`
 vec3 applyFog(vec3 col,vec3 fv,vec3 fcol,float dens){float fd=length(fv);vec3 fr=fv/max(fd,.001);float a=uAtm[1].w,k=fr.y*a;float od=dens*exp(-a*max(cameraPosition.y,0.))*(abs(k*fd)<.001?fd:(1.-exp(-k*fd))/k);
@@ -42,7 +42,7 @@ export function facades(sz=512){const L=6,A=new Uint8Array(sz*sz*4*L),N=new Uint
 const HEAD=`uniform sampler2D tSky,tAsph;uniform samplerCube tCube;uniform float uCube;vec3 skyAt(vec3 d){return textureLod(tSky,vec2(atan(d.z,d.x)/6.28318+.5,asin(clamp(d.y,-1.,1.))/3.14159+.5),0.).rgb;}
 uniform float uNeon;uniform sampler2D tPlate;uniform vec4 uMap;uniform sampler2D tN,tLamp,tZone,tTun,tRefl;uniform highp sampler2D tSDF;uniform vec4 uRefl,uRP;varying vec3 vW;
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec3 lampAt(vec3 w){vec3 l=texture2D(tLamp,(w.xz-uMap.xy)/uMap.zw).rgb;return l*l*uAtm[2].z*mix(vec3(1.,.7,.42),vec3(1.,.42,.78),uNeon*.65)*4.2;}
+vec3 lampAt(vec3 w){vec2 q=(w.xz-uMap.xy)/uMap.zw;vec3 l=q.x<0.||q.y<0.||q.x>1.||q.y>1.?vec3(.4+.12*sin(w.x*.14)*sin(w.z*.14)):texture2D(tLamp,q).rgb;return l*l*uAtm[2].z*mix(vec3(1.,.7,.42),vec3(1.,.42,.78),uNeon*.65)*4.2;}
 vec3 neonHue(float h){return h<.36?vec3(1.,.08,.55):h<.66?vec3(.05,.75,1.):h<.86?vec3(.55,.12,1.):vec3(1.,.38,.08);}`;
 export function patch(mat,o){mat.onBeforeCompile=s=>{for(const k of['tAsph','tCube','uCube','uNeon','tPlate','tSky','uMap','tN','tLamp','tZone','tTun','tRefl','tSDF','uRefl','uRP','tFA','tFN',...(o.u?Object.keys(o.u):[])])s.uniforms[k]=o.u&&o.u[k]||U[k];
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;\n'+(o.vp||'')).replace('#include <project_vertex>',(o.v||'')+`\n#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvW=(modelMatrix*q).xyz;}`).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+(o.vn||''));
@@ -61,7 +61,7 @@ export function roadMaterial(){return patch(std({color:0xffffff,roughness:1,meta
  float tr=exp(-pow((abs(abs(x)-hw*.5)-.78)/.34,2.));gTr=tr;c*=1.+tr*.12;c*=1.-.3*exp(-pow((abs(x)-hw*.5)/.3,2.))*n4.r;
  float pt=smoothstep(.62,.64,n2.g+n4.g*.12);c=mix(c,c*.66+.004,pt*.8);float cr=smoothstep(.93,.985,n1.b)*smoothstep(.45,.7,n4.r);c*=1.-.6*cr;
  c=mix(c,vec3(.16,.13,.1)*(.6+n3.r),smoothstep(hw-.55,hw,abs(x))*(.25+.5*n4.g)*(1.-tun));
- float mk=0.;if(two>=0.){float e=aa(abs(abs(x)-hw+.24),.055);mk=e;if(two>.5){float d=aa(abs(x),.06)*step(mod(vU.y,6.),3.);if(dE<16.)d=aa(abs(x),.06);mk=max(mk,d);}
+ float mk=0.;if(two>=0.){float e=aa(abs(abs(x)-hw+.24),.055);mk=e;if(two>.5){float d=aa(abs(x),.06)*step(mod(vU.y,6.),3.);if(dE<16.)d=aa(abs(x),.06);if(two>1.5){float ax=abs(x);d=max(aa(abs(ax-1.05),.075),aa(abs(ax-(hw+.6)*.5),.075)*step(mod(vU.y,12.),4.));mk=aa(abs(ax-hw+1.35),.09);}mk=max(mk,d);}
   if(vR.x>3.2&&two<1.5&&dE<9.&&tun<.5){float z=step(1.1,dE)*step(dE,3.9);mk*=1.-step(dE,4.6);mk=max(mk,z*step(mod(x+hw,1.05),.52)*step(abs(x),hw-.35));mk=max(mk,step(5.1,dE)*step(dE,5.45)*(two>.5?step(x,0.):1.)*step(abs(x),hw-.3));}
   mk*=smoothstep(.16,.52,n1.r*.6+n3.g*.5);}
  c=mix(c,vec3(.62,.62,.58),mk*.86);gW=uAtm[2].y*(1.-tun);gP=smoothstep(.47,.6,n2.r*.6+n4.r*.3+(.2-abs(abs(x)-hw*.85)*.05)*step(0.,two)+(.5-as.a)*.16)*gW;c*=mix(1.,.5,gW);diffuseColor.rgb=c;}`,
@@ -81,6 +81,15 @@ export function stoneMaterial(clip){return patch(std({vertexColors:true,roughnes
  if(vE<.005){if(aN.y>.6){vec2 g=abs(fract(p/.6)-.5);float f=fwidth(p.x/.6)+fwidth(p.y/.6);diffuseColor.rgb*=1.-.35*smoothstep(.485-f,.5,max(g.x,g.y))*(1.-smoothstep(.2,.8,f));}else{vec2 b=vec2(p.x/.9+floor(p.y/.42)*.5,p.y/.42);vec2 g=abs(fract(b)-.5);float f=fwidth(b.x)+fwidth(b.y);diffuseColor.rgb*=1.-.4*smoothstep(.44-f,.5,max(g.x,g.y))*(1.-smoothstep(.3,1.,f));diffuseColor.rgb*=.85+.3*h12(floor(b));}}
  diffuseColor.rgb*=mix(1.,.6,uAtm[2].y*step(vE,.05));}`,rough:'float roughnessFactor=mix(.9,.4,uAtm[2].y*step(vE,.05));',
  out:'if(vE>1.5)outgoingLight=vColor.rgb*(vE>2.5?mix(1.,vE*4.,uAtm[2].z):vE*3.);else if(vE>.05)outgoingLight=diffuseColor.rgb*vec3(1.,.82,.58)*1.7*vE;else outgoingLight+=diffuseColor.rgb*lampAt(vW)*.9;'})}
+export function outerTerrain(){return patch(std({roughness:.95}),{key:'terrO',vp:'attribute vec3 aT;varying vec3 vT;',v:'vT=aT;',fp:'varying vec3 vT;',
+ pre:'{vec2 q=(vW.xz-uMap.xy)/uMap.zw;if(vW.y<-2.5||q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)discard;if(abs(vT.x)<12.2&&vW.y<vT.y+6.6&&vW.y>vT.y-3.)discard;}',
+ map:`{vec2 p=vW.xz;vec4 n=texture2D(tN,p*.021),m=texture2D(tN,p*.17),k=texture2D(tN,p*1.1),b=texture2D(tN,p*.0021);vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float s=1.-abs(N.y);
+ vec3 rock=mix(vec3(.36,.33,.28),vec3(.62,.58,.5),m.r*.7+n.b*.4)*(.7+.5*k.a);rock*=.8+.3*smoothstep(.3,.7,texture2D(tN,vec2(p.x+p.y,vW.y*3.)*.03).b);
+ vec3 dirt=vec3(.29,.23,.16)*(.7+.6*k.r),scrub=mix(vec3(.06,.095,.03),vec3(.19,.2,.085),n.g*.6+m.r*.4)*(.7+.6*k.a),grass=mix(vec3(.07,.14,.03),vec3(.13,.21,.055),m.g)*(.75+.5*k.a),pave=vec3(.36,.335,.3)*(.75+.35*m.r+.2*(k.a-.5)),sand=vec3(.62,.54,.4)*(.8+.3*k.r);
+ vec3 c=mix(scrub,grass,smoothstep(.45,.7,b.r)*.7);c=mix(c,dirt,smoothstep(.52,.74,m.g*.6+n.r*.5));c=mix(c,rock,smoothstep(.2,.42,s+.12*(m.r-.5)));c=mix(c,pave,vT.z);c=mix(c,sand,(1.-smoothstep(1.6,3.1,vW.y+m.r*1.2))*(1.-vT.z*.8));if(vW.y<.5)c*=mix(.55,1.,smoothstep(-.6,.5,vW.y));diffuseColor.rgb=c*mix(1.,.62,uAtm[2].y);}`,
+ nrm:'{vec2 p=vW.xz;float e=.6;vec4 a=texture2D(tN,p*.17);vec2 d=vec2(a.r-texture2D(tN,(p+vec2(e,0.))*.17).r,a.r-texture2D(tN,(p+vec2(0.,e))*.17).r)*1.6*exp(-length(vFV)*.006);normal=normalize(normal+(viewMatrix*vec4(d.x,0.,d.y,0.)).xyz);}',
+ out:'outgoingLight+=diffuseColor.rgb*lampAt(vW)*.8*vT.z;'})}
+export function signMaterial(t){return patch(std({map:t,roughness:.6}),{key:'sign',out:'outgoingLight+=diffuseColor.rgb*(.12+uAtm[2].z*.55);'})}
 export function terrainMaterial(){return patch(std({roughness:.95}),{key:'terrain',
  pre:'{vec2 q=(vW.xz-uMap.xy)/uMap.zw;if(texture2D(tSDF,q).r<0.)discard;vec4 t=texture2D(tTun,q);if(t.a>.5){float y=t.r*255.*.7;if(vW.y<y+6.6)discard;}}',
  map:`{vec2 p=vW.xz,q=(p-uMap.xy)/uMap.zw;vec4 z=texture2D(tZone,q),n=texture2D(tN,p*.021),m=texture2D(tN,p*.17),k=texture2D(tN,p*1.1);vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));float s=1.-abs(N.y);
