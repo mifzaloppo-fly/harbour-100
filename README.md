@@ -35,3 +35,5 @@ npm run build   # writes docs/index.html, one self-contained file
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/). The map extract is from 2012, so newer buildings are missing. `src/world.bin.gz` is a derived database under the same licence. Heights: NASA SRTM. Building heights and some hillside houses are estimated. Libraries: three.js, PeerJS (MIT). Fonts: Barlow (OFL).
 
 All cars and makers are fictional. Not connected with any race or motorsport body.
+
+`tools/prep.py` expects `data/monaco.osm.gz` and `data/N43E007.hgt`; both ship with the [GraphHopper](https://github.com/graphhopper/graphhopper/tree/master/core/files) sample files.
