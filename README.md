@@ -24,6 +24,8 @@ A realistic car simulator that runs in the browser: **100 cars** on the **real s
 | Slow motion | F | L1 |
 | Camera / reset | C / R | Triangle / Circle |
 | Horn / lights | H / L | Square / D-pad up |
+| Look around / look back | hold B | Right stick / R3 |
+| Pause | Esc | Options |
 
 **Mouse:** hold left to accelerate, right to brake, move left or right to steer, press the wheel for the handbrake, roll it to change camera.
 

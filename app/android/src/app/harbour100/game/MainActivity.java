@@ -16,6 +16,8 @@ public class MainActivity extends Activity{
   void full(){web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
   @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)full();}
   long last=0;@Override public void onBackPressed(){long n=System.currentTimeMillis();if(n-last<700){finish();return;}last=n;web.evaluateJavascript("for(const t of['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(t,{code:'Escape',key:'Escape'}))",null);}
+  // Circle/B on a controller would otherwise also arrive as the phone's Back button
+  @Override public boolean dispatchKeyEvent(android.view.KeyEvent e){return e.getKeyCode()==android.view.KeyEvent.KEYCODE_BACK&&(e.getFlags()&android.view.KeyEvent.FLAG_FALLBACK)!=0||super.dispatchKeyEvent(e);}
   @Override protected void onPause(){super.onPause();web.onPause();}
   @Override protected void onResume(){super.onResume();web.onResume();full();}
   @Override protected void onDestroy(){web.destroy();super.onDestroy();}
