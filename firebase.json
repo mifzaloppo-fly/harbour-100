@@ -1,4 +1,29 @@
 {
-  "hosting": { "site": "harbour-100", "public": "docs", "ignore": ["preview.jpg", ".nojekyll"],
-    "headers": [{ "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }] }
+  "hosting": {
+    "site": "harbour-100",
+    "public": "docs",
+    "ignore": [
+      "preview.jpg",
+      ".nojekyll"
+    ],
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  }
 }
