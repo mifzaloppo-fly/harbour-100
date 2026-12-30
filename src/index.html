@@ -10,6 +10,7 @@ html,body{height:100%;overflow:hidden;background:#0c3440;color:#fff;font:500 16p
 h1,h2,.disp,#spd,#big,#pos{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:700;font-style:italic;line-height:.9}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
+body[data-t=sunset] #ui>section{background:linear-gradient(90deg,#26093df0,#3a0d4fd0 72%,#3a0d4f00)}body[data-t=sunset] #ui[data-s=title]>section{background:linear-gradient(90deg,#26093dc0,#3a0d4f70 60%,#3a0d4f00)}body[data-t=sunset] :is(.go,nav button:hover,nav button:focus-visible,#toast,#mbar button:hover){background:#d9186f}body[data-t=sunset] #ui h1{color:#ffd9ec;text-shadow:0 0 28px #ff2a8a}
 #load{position:fixed;inset:0;z-index:20;background:#0c3440;display:grid;align-content:end;gap:14px;padding:max(6vw,24px);transition:opacity .8s}#load.off{opacity:0;pointer-events:none}
 #load h1{font-size:clamp(64px,15vw,210px)}#bar{height:6px;background:#ffffff2e;max-width:640px}#bar i{display:block;height:100%;width:0;background:#e0202b;transition:width .2s}
 #ui{position:fixed;inset:0;z-index:5;display:flex}#ui>section{width:min(560px,100%);height:100%;overflow-y:auto;padding:clamp(20px,4vh,48px) clamp(18px,3.4vw,56px);background:linear-gradient(90deg,#06222bea,#06222bcc 72%,#06222b00);display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}

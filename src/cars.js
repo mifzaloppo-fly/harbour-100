@@ -51,18 +51,21 @@ function curve(P){P=P.slice().sort((a,b)=>a[0]-b[0]);const n=P.length,d=[],m=[];
 const bell=(x,w)=>Math.exp(-(x*x)/(w*w));
 // material codes used by the car shader
 export const M={paint:0,black:1,glass:2,chrome:3,head:4,tail:5,metal:6,tyre:7,plate:8,paint2:9,amber:10,red:11,gloss:12};
-class Geo{constructor(){this.p=[];this.n=[];this.m=[]}
- tri(a,b,c,m,na,nb,nc){if(!na){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;na=nb=nc=[x/l,y/l,z/l]}this.p.push(...a,...b,...c);this.n.push(...na,...nb,...nc);this.m.push(m,m,m)}
+class Geo{constructor(){this.p=[];this.n=[];this.m=[];this.w=null}
+ tri(a,b,c,m,na,nb,nc){if(!na){if(this.w){a=this.w(a);b=this.w(b);c=this.w(c)}const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;na=nb=nc=[x/l,y/l,z/l]}this.p.push(...a,...b,...c);this.n.push(...na,...nb,...nc);this.m.push(m,m,m)}
  quad(a,b,c,d,m,N){if(N){this.tri(a,b,c,m,N[0],N[1],N[2]);this.tri(a,c,d,m,N[0],N[2],N[3])}else{this.tri(a,b,c,m);this.tri(a,c,d,m)}}
  // grid of points[i][j]; mat(i,j); flip for mirrored side
- grid(P,mat,flip){const I=P.length,J=P[0].length,N=[];for(let i=0;i<I;i++){N.push([]);for(let j=0;j<J;j++){const a=P[Math.min(I-1,i+1)][j],b=P[Math.max(0,i-1)][j],c=P[i][Math.min(J-1,j+1)],d=P[i][Math.max(0,j-1)];const ux=a[0]-b[0],uy=a[1]-b[1],uz=a[2]-b[2],vx=c[0]-d[0],vy=c[1]-d[1],vz=c[2]-d[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=(Math.hypot(x,y,z)||1)*(flip?-1:1);N[i].push([x/l,y/l,z/l])}}
-  for(let i=0;i<I-1;i++)for(let j=0;j<J-1;j++){const m=typeof mat==='function'?mat(i,j):mat;if(m<0)continue;const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];if(flip)q.reverse();this.quad(...q.map(([a,b])=>P[a][b]),m,q.map(([a,b])=>N[a][b]))}}
+ grid(P,mat,flip){if(this.w)P=P.map(r=>r.map(this.w));const I=P.length,J=P[0].length,N=[];for(let i=0;i<I;i++){N.push([]);for(let j=0;j<J;j++){const a=P[Math.min(I-1,i+1)][j],b=P[Math.max(0,i-1)][j],c=P[i][Math.min(J-1,j+1)],d=P[i][Math.max(0,j-1)];const ux=a[0]-b[0],uy=a[1]-b[1],uz=a[2]-b[2],vx=c[0]-d[0],vy=c[1]-d[1],vz=c[2]-d[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=(Math.hypot(x,y,z)||1)*(flip?-1:1);N[i].push([x/l,y/l,z/l])}}
+  for(let i=0;i<I-1;i++)for(let j=0;j<J-1;j++){const pl=Array.isArray(mat),m=pl?8:typeof mat==='function'?mat(i,j):mat;if(m<0)continue;const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];if(flip)q.reverse();const k0=this.m.length;this.quad(...q.map(([a,b])=>P[a][b]),m,q.map(([a,b])=>N[a][b]));if(pl){const v=k=>lerp(mat[0],mat[1],q[k][1]/(J-1));[0,1,2,0,2,3].forEach((k,z)=>this.m[k0+z]=v(k))}}}
  box(x0,x1,y0,y1,z0,z1,m){const p=(a,b,c)=>[a?x1:x0,b?y1:y0,c?z1:z0];this.quad(p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),m);this.quad(p(1,0,0),p(0,0,0),p(0,1,0),p(1,1,0),m);this.quad(p(1,0,1),p(1,0,0),p(1,1,0),p(1,1,1),m);this.quad(p(0,0,0),p(0,0,1),p(0,1,1),p(0,1,0),m);this.quad(p(0,1,1),p(1,1,1),p(1,1,0),p(0,1,0),m);this.quad(p(0,0,0),p(1,0,0),p(1,0,1),p(0,0,1),m)}
  cyl(x,y,z,r,len,m,n=10,ax='z'){for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,f=(t,l)=>ax==='z'?[x+Math.cos(t)*r,y+Math.sin(t)*r,z+l]:[x+l,y+Math.sin(t)*r,z+Math.cos(t)*r];this.quad(f(a,0),f(b,0),f(b,len),f(a,len),m);this.tri(f(a,len*.6),f(b,len*.6),ax==='z'?[x,y,z+len*.6]:[x+len*.6,y,z],M.black)}}
  done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('aM',new T.Float32BufferAttribute(this.m,1));g.computeBoundingSphere();return g}}
 const cache={};
 export function carGeometry(S,hi=true){const ck=S.id+(hi?'h':'l');if(cache[ck])return cache[ck];
  const g=new Geo,{L,W,wb,zf,zr,gc,wr}=S,E=L/2,R=wr*1.12,sport=!!S.fb,mid=S.mid,[zc,zw,ze,zb]=S.c,pick=S.body==='pickup';
+ // bumpers push out, lamps sit back, the tail kicks up into a lip
+ const bump=(y,s)=>{const u=clamp((y-gc)/((s>0?S.nose:S.tail)-gc),0,1.15),h=(c,w)=>Math.exp(-(((u-c)/w)**2));return cl0?.0:s>0?.13*Math.pow(clamp(u-.35,0,1)/.65,1.5)*(S.boxy?.4:1)+.05*h(0,.14)-.035*h(.3,.13):.075*h(.68,.2)+.13*h(0,.16)-.045*h(.34,.12)-(sport?.05:.025)*h(1.02,.1)};
+ const cl0=S.k==='classic';g.w=p=>{const d=Math.abs(p[2])-(E-.42);if(d<=0)return p;const t=Math.min(1,d/.42),k=t*t*(3-2*t);return[p[0],p[1],p[2]-Math.sign(p[2])*bump(p[1],p[2])*k]};
  const sill=gc+(S.k==='suv'?.05:.02),round=S.boxy?.12:S.k==='classic'?.42:.26;
  const top=curve(pick?[[-E,S.tail],[zb-.1,S.belt+.01],[zb,S.belt],[zc,S.cowl],[zf+.1,lerp(S.cowl,S.nose,S.boxy?.25:.42)],[E,S.nose]]:[[-E,S.tail],[-E+.35,S.deck],[Math.max(zb,-E+.45),lerp(S.deck,S.belt,.3)],[(zc+zb)/2,S.belt],[zc,S.cowl],[zf+.12,lerp(S.cowl,S.nose,S.boxy?.2:.45)],[E,S.nose]]);
  const end=z=>{const a=Math.max(0,(Math.abs(z)-(E-round))/round);return Math.sqrt(Math.max(0,1-a*a))};
@@ -117,13 +120,13 @@ export function carGeometry(S,hi=true){const ck=S.id+(hi?'h':'l');if(cache[ck])r
   face(1,[[w2*.56,bF+.07],[w2*.8,bF+.09],[w2*.8,bF+(mid?.24:.19)],[w2*.62,bF+(mid?.2:.16)]],M.black,.01,5,2);face(1,[[0,bF+.03],[w2*.56,bF+.04],[w2*.52,bF+.1],[0,bF+.1]],M.black,.009,5,1);
   face(1,[[w2*.6,bF+.2],[w2*.8,bF+.215],[w2*.8,bF+.228],[w2*.6,bF+.212]],Lm%2?M.head:M.amber,.02,3,1);
   if(sport||S.wing)g.box(-w2*.9,w2*.9,bF-.01,bF+.012,E-.4,E+.045,M.gloss)}
- face(1,[[0,bF+.1],[.26,bF+.1],[.26,bF+.2],[0,bF+.2]],M.plate,.03,2,1);
+ face(1,[[0,bF+.1],[.26,bF+.1],[.26,bF+.2],[0,bF+.2]],[7.6,8.4],.03,2,1);
  // ---- rear
  const ty=lerp(bR,yT,cl?.62:.74),rs=S.rear;
  if(cl||rs===4){for(const k of[1,-1])for(const x of cl?[w2*.72]:[w2*.78,w2*.56]){const r=cl?.05:.07,z=ZF(x,ty,-1)-.015,n=hi?14:7;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283,p=(t,q,zz)=>[x*k+Math.cos(t)*q,ty+Math.sin(t)*q,zz];g.quad(p(b,r*1.15,z+.05),p(a,r*1.15,z+.05),p(a,r,z-.012),p(b,r,z-.012),M.chrome);g.tri(p(b,r,z-.012),p(a,r,z-.012),[x*k,ty,z-.03],M.tail)}}}
  else{const h=[.1,.05,.085,.035][rs]*(S.k==='suv'?1.3:1),a=rs===3||rs===1?0:w2*.46;face(-1,[[a,ty-h*.6],[w2*.9,ty-h*.4],[w2*.9,ty+h*.75],[a,ty+h*.6]],M.gloss,.012,8,2);
   const n=rs===2?3:1;for(let i=0;i<n;i++){const u=lerp(Math.max(a,.01),w2*.88,(i+.08)/n),v=lerp(a,w2*.88,(i+.92)/n);face(-1,[[u,ty-h*.36],[v,ty-h*.25],[v,ty+h*.5],[u,ty+h*.36]],M.tail,.02,n>1?2:7,1)}}
- face(-1,[[0,bR+.03],[w2*.72,bR+.05],[w2*.66,bR+.17],[0,bR+.17]],M.black,.012,6,1);face(-1,[[0,lerp(bR,yT,.42)],[.26,lerp(bR,yT,.42)],[.26,lerp(bR,yT,.42)+.105],[0,lerp(bR,yT,.42)+.105]],M.plate,.02,2,1);
+ face(-1,[[0,bR+.03],[w2*.72,bR+.05],[w2*.66,bR+.17],[0,bR+.17]],M.black,.012,6,1);face(-1,[[0,lerp(bR,yT,.42)],[.26,lerp(bR,yT,.42)],[.26,lerp(bR,yT,.42)+.105],[0,lerp(bR,yT,.42)+.105]],[7.6,8.4],.02,2,1);
  if(sport&&hi&&!cl)for(let i=0;i<4;i++){const x=.08+i*.15;for(const k of[1,-1])g.box(x*k-.007,x*k+.007,bR-.02,bR+.13,-E+.02,-E-.05+.0,M.gloss)}
  if(!S.ev){const c=mid&&S.seed%2;for(const x of c?[-.07,.07]:sport||S.k==='muscle'?[-w2*.62,-w2*.5,w2*.5,w2*.62]:S.hp>160?[-w2*.58,w2*.58]:[w2*.55])g.cyl(x,c?bR+.24:bR+.09,-E+.1,.042,-.15,M.chrome,hi?14:7)}
  // ---- flanks: doors, handles, mirrors, skirts, vents
