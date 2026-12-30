@@ -18,12 +18,12 @@ export class Net{constructor(o){this.o=o;this.players=new Map;this.on=false;this
    p.on('open',()=>{this.peer=p;this.on=true;this.host=true;this.id='0';this.n=1;fin('ok');this.o.change()});p.on('disconnected',()=>{if(G===this.gen&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch{}},2000)});
    p.on('connection',c=>{let pid=null;c.on('data',m=>{if(G!==this.gen||!m||typeof m!=='object')return;if(m.t==='hi'&&!pid){if(this.players.size>=MAX-1){c.send({t:'full'});setTimeout(()=>c.close(),500);return}pid=String(this.n++);const me={...this.o.me(),id:'0'};c.send({t:'wel',id:pid,ps:[me,...[...this.players.values()].map(q=>({id:q.id,name:q.name,car:q.car,paint:q.paint}))]});this.conns.set(pid,c);const q={t:'join',id:pid,name:m.name,car:m.car,paint:m.paint};this.cast(q,pid);this.add(q);this.o.say(`${cleanName(m.name)} joined`);this.o.change();return}if(pid){m.id=pid;if(m.t==='race'||m.t==='join'||m.t==='left')return;this.recv(m,pid)}});c.on('close',()=>{if(pid&&this.conns.delete(pid)){this.recv({t:'left',id:pid},pid)}})})})}
  lost(){const c=this.code,p=this.pub;this.leave(true);this.o.say('Host left. Reconnecting…');const G=this.gen;setTimeout(()=>{if(G===this.gen)this.join(c,true,p).then(r=>{if(r!=='ok'&&r!=='cancelled')this.o.say(r);this.o.change()})},400+Math.random()*2500)}
- add(q){const id=String(q.id);if(id===this.id)return;const p={id,name:cleanName(q.name),car:Math.floor(num(q.car,0,99)),paint:/^#[0-9a-f]{6}$/i.test(q.paint)?q.paint:'#c4121a',buf:[],s:null};this.players.set(id,p);this.o.join(p)}
+ add(q){const id=String(q.id);if(id===this.id)return;const p={id,name:cleanName(q.name),car:Math.floor(num(q.car,0,1099)),paint:/^#[0-9a-f]{6}$/i.test(q.paint)?q.paint:'#c4121a',buf:[],s:null};this.players.set(id,p);this.o.join(p)}
  recv(m,from){const p=this.players.get(String(m.id));switch(m.t){
    case's':if(p&&Array.isArray(m.d)&&m.d.length>=11){const d=m.d.map(v=>num(v,-1e4,1e4));p.buf.push({t:performance.now(),d});if(p.buf.length>12)p.buf.shift()}break;
    case'join':this.add(m);this.o.say(`${cleanName(m.name)} joined`);this.o.change();break;
    case'left':if(p){this.players.delete(p.id);this.o.leave(p);this.o.say(`${p.name} left`);this.o.change()}break;
-   case'car':if(p){p.car=Math.floor(num(m.car,0,99));p.paint=/^#[0-9a-f]{6}$/i.test(m.paint)?m.paint:p.paint;p.name=cleanName(m.name);this.o.recar(p);this.o.change()}break;
+   case'car':if(p){p.car=Math.floor(num(m.car,0,1099));p.paint=/^#[0-9a-f]{6}$/i.test(m.paint)?m.paint:p.paint;p.name=cleanName(m.name);this.o.recar(p);this.o.change()}break;
    case'say':if(p&&SAY[m.k])this.o.say(`${p.name}: ${SAY[m.k]}`);break;
    case'race':if(!from)this.o.race(m);break;case'fin':if(p)this.o.fin(p,num(m.time,0,36000));break}
   if(this.host&&from)this.cast(m,from)}

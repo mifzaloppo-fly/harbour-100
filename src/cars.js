@@ -1,6 +1,6 @@
 // 100 invented cars. Bodies are lofted from side/plan/section curves, then lamps, grilles, seams etc. are projected on.
 import * as T from 'three';
-import {rng,clamp,lerp} from './wd.js';
+import {rng,clamp,lerp} from './wd.js';import {BIKES} from './bikes.js';
 export const CLASSES={
  city:{n:'City',L:3.85,W:1.72,H:1.5,wb:2.48,fo:.74,gc:.17,wr:.31,nose:.74,cowl:.99,belt:.98,deck:.98,tail:.95,c:[1.02,.42,-1.35,-1.78],cy:0,p:[55,115],m:[950,1200],v:[158,195],dr:'F'},
  hot:{n:'Hot hatch',L:4.25,W:1.82,H:1.42,wb:2.62,fo:.82,gc:.14,wr:.335,nose:.72,cowl:.96,belt:.96,deck:.99,tail:.96,c:[1.1,.4,-1.35,-1.95],p:[150,310],m:[1200,1450],v:[225,275],dr:'F'},
@@ -25,8 +25,9 @@ const NAMES={
  classic:['Aurelio 1962 Berlinetta','Calder 1959 Roadhouse','Serpa 1967 Coda','Brandvoss 1955 Käferling','Hoshira 1969 Fuji','Pipit 1961 Wren','Serpa 1971 Rally','Aurelio 1965 Le Rocher','Calder 1963 Lightweight','Norrvik 1966 Coupé']};
 export const PAINTS=['#c4121a','#f2f2ee','#0c0d10','#1c3f8f','#e8a400','#7f868c','#0f5a3c','#d9541e','#5a1f6e','#28a3c7','#a9b0b4','#3b0f14','#d8d23a','#24303a','#e6dfcf','#0a2a55'];
 export const CARS=[];
-{let id=0;for(const k in CLASSES){const C=CLASSES[k];NAMES[k].forEach((name,i)=>{const r=rng(id*977+13),t=i/9,s=()=>r()*2-1,S={...C,k,id,name,cls:C.n,seed:id};
+{let id=0;const make=(k,name,i,var_)=>{const C=CLASSES[k],r=rng(id*977+13),t=i/9,s=()=>r()*2-1,S={...C,k,id,name,cls:C.n,seed:id};
   S.L+=s()*.14;S.W+=s()*.035;S.H+=s()*.035;S.wb+=s()*.05;S.nose+=s()*.035;S.cowl+=s()*.02;S.belt=S.cowl+(C.belt-C.cowl)+s()*.015;S.deck+=s()*.025;S.tail+=s()*.025;S.wr+=s()*.01;S.c=C.c.map(v=>v+s()*.07);
+  if(var_)var_(S,r,s);
   S.fascia=(id*7+i)%6;S.lamp=(id*5+i*3)%6;S.rear=(id*3+i)%5;S.rim=(id*11+i)%7;S.paint=PAINTS[(id*7+(id/10|0)*3)%16];S.wing=0;S.stripe=0;S.duo=r()<.2;
   const hot=/RS|Type|Corsa|Touge|Cup|Trofeo|LP|Longtail|Pista|Ett| X$|Rally|Widebody|Drag|Nera|Lightweight|Club/.test(name);
   if(hot||k==='hyper'&&i%2)S.wing=k==='hyper'||k==='super'?2:/Rally|Type|Touge|Trofeo/.test(name)?2:1;
@@ -43,7 +44,18 @@ export const CARS=[];
   S.grip=({city:.92,hot:1.03,sedan:.98,gt:1.08,sport:1.12,super:1.22,hyper:1.34,muscle:1.0,suv:.93,classic:.86})[k]+(hot?.07:0)+s()*.02;
   S.brake=S.grip*10.2;const kw=S.hp*745.7;S.a100=(()=>{let v=0,t=0;const mu=S.grip*9.81*(S.dr==='A'?.98:.62);while(v<27.78&&t<30){v+=Math.min(mu,kw*.84/Math.max(v,4)/S.mass)*.01;t+=.01}return t})();
   S.zf=S.L/2-S.fo;S.zr=S.zf-S.wb;S.gears=S.ev?1:k==='classic'?4:k==='city'?5:k==='hyper'?8:6;S.red=S.ev?14000:({super:8600,hyper:8800,sport:7800,hot:7000,muscle:6300,suv:5800}[k]||6400);S.cyl=S.ev?0:({city:3,hot:4,sedan:4,gt:12,sport:6,super:10,hyper:12,muscle:8,suv:6,classic:4}[k]);
-  CARS.push(S);id++})}}
+  CARS.push(S);id++};for(const k in CLASSES)NAMES[k].forEach((n,i)=>make(k,n,i));
+ // six hundred more cars: invented makers and models, each with its own proportions, trim and power
+ const R=rng(2027),pick=a=>a[R()*a.length|0],used=new Set(CARS.map(c=>c.name)),W=['Arvo','Belmar','Corsino','Delfa','Eska','Farro','Galvan','Hexa','Ilmar','Jarro','Kestra','Lirio','Mistra','Nerio','Ostra','Pavo','Quillon','Rivo','Sorrel','Tamar','Ursa','Velio','Wexley','Xanto','Yarrow','Zelar','Alcor','Brisa','Cinder','Dorado','Ember','Fennec','Glint','Harrow','Isola','Juno','Karst','Lumo','Marlin','Nocturne','Onda','Pinion','Quarry','Rook','Solene','Tarn','Umbra','Vireo','Wold','Zircon'],
+  MK={city:['Pipit','Lumen','Hoshira','Zephra','Marlowe'],hot:['Calder','Hoshira','Brandvoss','Tavro','Zephra'],sedan:['Brandvoss','Norrvik','Castellan','Marlowe','Lumen'],gt:['Aurelio','Castellan','Calder','Veloria','Serpa'],sport:['Hoshira','Tavro','Serpa','Veloria','Calder'],super:['Aurelio','Serpa','Tavro','Veloria','Kestane'],hyper:['Kestane','Aurelio','Norrvik','Veloria','Lumen'],muscle:['Ridgeback','Dunmore','Bergfell','Ironvale','Marlowe'],suv:['Bergfell','Norrvik','Ridgeback','Dunmore','Castellan'],classic:['Calder','Pipit','Serpa','Aurelio','Marlowe']},
+  SX={city:['','1.2','Mini','Plus','Cross'],hot:['RS','Sprint','Turbo','Club','Type-Z'],sedan:['','Estate','Limousine','V6','Executive'],gt:['GT','GTS','V12','Coupe','S'],sport:['R','Cup','Spyder','S','Track'],super:['LP','Evo','R','SV-R','Tecnica'],hyper:['One','X','Apex','Volt','Omega'],muscle:['427','R/S','500','Night','Drag'],suv:['','Pickup','Trail','Van','Sport'],classic:['1955','1961','1964','1968','1972']};
+ for(let n=0;n<60;n++)for(const k in CLASSES){let nm,sx;do{sx=pick(SX[k]);nm=`${pick(MK[k])} ${pick(W)} ${sx}`.trim()}while(used.has(nm));used.add(nm);const i=R()*10|0;make(k,nm,i,(S,r,s)=>{S.L+=s()*.16;S.W+=s()*.03;S.H+=s()*.045;S.wb+=s()*.07;S.nose+=s()*.03;S.wr+=s()*.012;S.c=S.c.map(v=>v+s()*.06);
+   if(sx==='Limousine'){S.L+=1.1;S.wb+=1.1;S.c=[S.c[0]+.5,S.c[1]+.5,S.c[2]-.55,S.c[3]-.5]}if(sx==='Estate'){S.body='wagon';S.c[2]=-1.7;S.c[3]=-2.2}if(sx==='Pickup'){S.body='pickup';S.L+=.55;S.wb+=.4;S.c=[1.3,.62,-.55,-.72];S.H+=.06}if(sx==='Van'){S.c=[1.35,1.0,-1.98,-2.14];S.H+=.24;S.boxy=1}if(sx==='Trail'){S.boxy=1;S.H+=.1;S.c=[1.12,.82,-1.95,-2.12]}});
+  const S=CARS.at(-1);if(R()<.3)S.stripe=1;if(R()<.18&&['hot','sport','super','muscle'].includes(k))S.wing=1+(R()*2|0);S.rim=R()*7|0;S.lamp=R()*6|0;S.paint=PAINTS[R()*16|0]}
+ // four hundred motorcycles
+ const BM={sportbike:['Raiko','Corvara','Tavro','Kurogane'],naked:['Halden','Raiko','Corvara','Brandvoss'],cruiser:['Ironvale','Ridgeback','Dunmore','Stormbird'],touring:['Halden','Bergfell','Brandvoss','Norrvik'],scooter:['Pipit','Zephra','Lirio','Hoshira'],cafe:['Calder','Marlowe','Stormbird','Corvara'],dirt:['Kurogane','Bergfell','Tavro','Halden'],ebike:['Lumen','Zephra','Kestane','Volta-9']},BW=['Shrike','Viento','Talon','Vagrant','Drifter','Wasp','Comet','Rapide','Mantis','Lynx','Falchion','Breeze','Outrider','Tempest','Pilgrim','Vandal','Martlet','Gecko','Longhaul','Specter','Dune','Cinder','Arrow','Badger'],BS=['125','250','400','500','650','750','900','1000','1200','R','S','Custom'];
+ for(let n=0;n<50;n++)for(const k in BIKES){const Q=BIKES[k];let nm,cc;const q=clamp(n/49*.8+R()*.2,0,1);do{cc=k==='ebike'?pick(['E1','E2','E-R','Plus','Pro','S']):k==='scooter'||k==='dirt'?pick(['125','150','250','300','350','450']):pick(BS.slice(2));nm=`${pick(BM[k])} ${pick(BW)} ${cc}`}while(used.has(nm));used.add(nm);
+  const L=(a,b=q)=>lerp(a[0],a[1],b),hp=Math.round(L(Q.hp)),S={id,name:nm,cls:Q.n,k,seed:id,bike:k,L:Q.wb+Q.wr*2+.06,W:.78,H:Q.bar[0]+.45,wb:Q.wb,wr:Q.wr,gc:.14,zf:Q.wb/2+.02,zr:-Q.wb/2+.02,c:[.3,.1,-.3,-.5],belt:.8,cowl:.8,nose:.7,deck:.8,tail:.8,rim:R()*7|0,paint:PAINTS[R()*16|0],stripe:R()<.4?1:0,wing:0,fascia:0,lamp:0,rear:0,duo:0,hp,mass:Math.round(L(Q.m,1-q*.5+R()*.3)),top:Math.round(L(Q.v)),ev:k==='ebike',dr:'R',grip:L(Q.g)};S.gears=S.ev||k==='scooter'?1:6;S.red=Math.round(L(Q.red)/100)*100;S.cyl=S.ev?0:Q.cyl[R()*Q.cyl.length|0];if(k==='sportbike'&&hp>130)S.cyl=4;S.brake=S.grip*9.4;S.a100=5;CARS.push(S);id++}}
 export const stat=S=>({speed:clamp((S.top-120)/310,0,1),accel:clamp(1-(S.a100-2)/13,.04,1),grip:clamp((S.grip-.75)/.68,0,1),brake:clamp((S.brake-7.5)/6.8,0,1)});
 // smooth curve through points (monotone cubic)
 function curve(P){P=P.slice().sort((a,b)=>a[0]-b[0]);const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/Math.max(1e-4,P[i+1][0]-P[i][0]));for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]));
